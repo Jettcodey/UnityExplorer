@@ -256,7 +256,7 @@ namespace UnityExplorer.Inspectors
             for (int i = 0; i < members.Count; i++)
             {
                 CacheMember member = members[i];
-                
+
 #if CPP && ML
                 // IL2CPPCases.Contains(member.NameForFiltering.Split("__")[0] ?? "")
                 // this could have some edge cases...
@@ -264,6 +264,10 @@ namespace UnityExplorer.Inspectors
                     member.FallbackType == typeof(IntPtr) && ConfigManager.Exclude_Native_IL2CPP_Pointers.Value)
                     continue;
 #endif
+
+                if (member.NameForFiltering.ContainsIgnoreCase("k__backingfield") &&
+                    ConfigManager.Exclude_BackingField_Members.Value)
+                    continue;
 
                 if (scopeFlagsFilter != BindingFlags.Default)
                 {

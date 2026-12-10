@@ -32,6 +32,7 @@ namespace UnityExplorer.Config
         public static ConfigElement<KeyCode> UI_MouseInspect_Keybind;
         public static ConfigElement<string> CSConsole_Assembly_Blacklist;
         public static ConfigElement<string> Reflection_Signature_Blacklist;
+        public static ConfigElement<bool> Exclude_BackingField_Members;
 
         public static ConfigElement<KeyCode> TIME_SCALE_TOGGLE;
         public static ConfigElement<KeyCode> LOCK_TIME_SCALE_TO_ZERO;
@@ -173,6 +174,10 @@ namespace UnityExplorer.Config
                 "Seperate signatures with a semicolon ';'.\r\n" +
                 "For example, to blacklist Camera.main, you would add 'UnityEngine.Camera.main;'",
                 "");
+
+            Exclude_BackingField_Members = new("Exclude BackingField Members",
+                "Should UnityExplorer automatically exclude BackingField members? Typically with name \"<Name>k__BackingField>.\"",
+                true);
 
             TIME_SCALE_TOGGLE = new("TimeScale Toggle",
                 "Shortcut key for locking/unlocking TimeScale",
