@@ -5,6 +5,7 @@ using UnityExplorer.CacheObject;
 using UnityExplorer.CacheObject.Views;
 using UnityExplorer.Config;
 using UnityExplorer.Helpers;
+using UnityExplorer.Hooks;
 using UnityExplorer.UI;
 using UnityExplorer.UI.Panels;
 using UnityExplorer.UI.Widgets;
@@ -383,7 +384,7 @@ namespace UnityExplorer.Inspectors
             bool isWindows = CrossOSHelpers.isWin32(path);
             bool isLinux = CrossOSHelpers.isUnix(path);
 
-            bool isOSLinux = CrossOSHelpers.isCompatibilityLayer();
+            bool isOSLinux = CrossOSHelpers.IsCompatibilityLayer();
             
             Type type = TargetType;
 

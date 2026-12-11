@@ -83,6 +83,10 @@ namespace UnityExplorer.UI.Panels
 
             cellIndices[cell] = index;
             cell.Button.ButtonText.text = ToStringUtility.ToStringWithType(Items[index], typeof(object), false);
+
+            var root = UIManager.GetPanel(UIManager.Panels.Clipboard).TitleBar;
+            root.GetComponentInChildren<Text>().text = $"Clipboard: {Items.Count}";
+            Refresh();
         }
 
         private void OnEntryClicked(int index)
@@ -118,6 +122,7 @@ namespace UnityExplorer.UI.Panels
 
             Items.Add(obj);
             Notification.ShowMessage("Copied!");
+
             Refresh();
         }
 
