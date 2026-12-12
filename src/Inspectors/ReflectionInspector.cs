@@ -250,14 +250,15 @@ namespace UnityExplorer.Inspectors
         void FilterMembers()
         {
             bool isExclude = this.nameFilter.StartsWith("-");
-            string searchText = isExclude ? this.nameFilter.Substring(1) : this.nameFilter;
+            string[] terms = (isExclude ? nameFilter.Substring(1) : nameFilter)
+                .Split('|', StringSplitOptions.RemoveEmptyEntries);
 
             filteredMembers.Clear();
 
             for (int i = 0; i < members.Count; i++)
             {
                 CacheMember member = members[i];
-                
+
 #if CPP && ML
                 // IL2CPPCases.Contains(member.NameForFiltering.Split("__")[0] ?? "")
                 // this could have some edge cases...
@@ -281,10 +282,14 @@ namespace UnityExplorer.Inspectors
 
                 if (!string.IsNullOrEmpty(nameFilter))
                 {
-                    bool doesMatch = member.NameForFiltering.ContainsIgnoreCase(searchText);
+                    if (terms.Length > 0)
+                    {
+                        string name = member.NameForFiltering;
+                        bool matchesAny = terms.Any(t => name.ContainsIgnoreCase(t));
 
-                    if (doesMatch == isExclude)
-                        continue;
+                        if (matchesAny == isExclude)
+                            continue;
+                    }
                 }
 
                 filteredMembers.Add(member);
@@ -380,12 +385,12 @@ namespace UnityExplorer.Inspectors
         void OnCompilerButtonClicked()
         {
             string path = ConfigManager.DnSpy_Path.Value;
-            
+
             bool isWindows = CrossOSHelpers.isWin32(path);
             bool isLinux = CrossOSHelpers.isUnix(path);
 
             bool isOSLinux = CrossOSHelpers.IsCompatibilityLayer();
-            
+
             Type type = TargetType;
 
             if (string.IsNullOrEmpty(path))
@@ -393,22 +398,23 @@ namespace UnityExplorer.Inspectors
                 Notification.ShowMessage("Please give a valid .NET Decompiler path in Options.");
                 return;
             }
-            
+
             if (isWindows)
             {
                 string args = $"\"{type.Assembly.Location}\" --select T:{type.FullName}";
-                
+
                 Process.Start(path, args);
                 return;
             }
-            
+
             if (isLinux && isOSLinux)
             {
-                Notification.ShowMessage("Linux is not supported yet. It will be soon, as of now I recommend downloading AvaloniaILSpy on Github https://github.com/icsharpcode/AvaloniaILSpy/releases - 11/17/2026");
+                Notification.ShowMessage(
+                    "Linux is not supported yet. It will be soon, as of now I recommend downloading AvaloniaILSpy on Github https://github.com/icsharpcode/AvaloniaILSpy/releases - 11/17/2026");
                 //Process.Start("cmd.exe", "/c start /unix /tmp/ILSpy");
                 return;
             }
-            
+
             // if (isLinux && isOSLinux)
             // {
             //     // cmd /c start /unix /usr/bin/kioclient5 exec /usr/share/avaloniailspy/ILSpy
