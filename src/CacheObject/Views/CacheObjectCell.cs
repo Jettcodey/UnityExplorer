@@ -1,4 +1,7 @@
-﻿using UnityExplorer.UI.Panels;
+﻿using UnityEngine.EventSystems;
+using UnityExplorer.Helpers;
+using UnityExplorer.UI;
+using UnityExplorer.UI.Panels;
 using UniverseLib.UI;
 using UniverseLib.UI.Models;
 using UniverseLib.UI.Widgets.ScrollView;
@@ -55,6 +58,9 @@ namespace UnityExplorer.CacheObject.Views
         public ButtonRef CopyButton;
         public ButtonRef PasteButton;
 
+        public Dropdown ExtraQuickActions;
+        public GameObject ExtraQuickActionsHolder;
+        
         public readonly Color subInactiveColor = new(0.23f, 0.23f, 0.23f);
         public readonly Color subActiveColor = new(0.23f, 0.33f, 0.23f);
 
@@ -98,6 +104,18 @@ namespace UnityExplorer.CacheObject.Views
 
         protected abstract void ConstructEvaluateHolder(GameObject parent);
 
+        public void OnDropdownSelect(int index)
+        {
+            switch (index)
+            {
+                case 0: return;
+                case 1: Occupant.SetUserValue(null); break;
+                case 2: Occupant.SetUserValue(TypeFactory.CreateInstance(Occupant.FallbackType)); break;
+            }
+
+            ExtraQuickActions.SetValueWithoutNotify(0);
+        }
+        
         public virtual GameObject CreateContent(GameObject parent)
         {
             // Main layout
@@ -190,6 +208,24 @@ namespace UnityExplorer.CacheObject.Views
                 bgColor: new(1, 1, 1, 0), childAlignment: TextAnchor.MiddleLeft);
             UIFactory.SetLayoutElement(buttonHolder, minWidth: 60, flexibleWidth: 0);
 
+            GameObject _actions = UIFactory.CreateDropdown(rightHoriGroup, "ExtraQuickActionsButton",
+                out ExtraQuickActions, "&", 14, OnDropdownSelect);
+            UIFactory.SetLayoutElement(_actions, minWidth: 45, minHeight: 25, flexibleWidth: 0, flexibleHeight: 0);
+
+            RectTransform template = ExtraQuickActions.template;
+            template.anchorMin = new Vector2(1f, 0f);
+            template.anchorMax = new Vector2(1f, 0f);
+            template.pivot = new Vector2(1f, 1f);
+            template.anchoredPosition = new Vector2(0f, 2f);
+            template.sizeDelta = new Vector2(170f, 140f);
+
+            ExtraQuickActions.options.Add(new Dropdown.OptionData("*"));
+            ExtraQuickActions.options.Add(new Dropdown.OptionData("Clear"));
+            ExtraQuickActions.options.Add(new Dropdown.OptionData("Assign as Empty type"));
+            _actions.transform.SetSiblingIndex(buttonHolder.transform.GetSiblingIndex());
+            ExtraQuickActions.captionText.text = "&";
+            ExtraQuickActions.SetValueWithoutNotify(0);
+            
             CopyButton = UIFactory.CreateButton(buttonHolder, "CopyButton", "Copy", new Color(0.13f, 0.13f, 0.13f, 1f));
             UIFactory.SetLayoutElement(CopyButton.Component.gameObject, minHeight: 25, minWidth: 28, flexibleWidth: 0);
             CopyButton.ButtonText.color = Color.yellow;
@@ -202,6 +238,7 @@ namespace UnityExplorer.CacheObject.Views
             PasteButton.ButtonText.fontSize = 10;
             PasteButton.OnClick += OnPasteClicked;
 
+            
             // Subcontent
 
             SubContentHolder = UIFactory.CreateUIObject("SubContent", UIRoot);

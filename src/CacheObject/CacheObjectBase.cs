@@ -268,6 +268,7 @@ namespace UnityExplorer.CacheObject
                 bool canCopy = State != ValueState.NotEvaluated && State != ValueState.Exception;
                 cell.CopyButton.Component.gameObject.SetActive(canCopy);
                 cell.PasteButton.Component.gameObject.SetActive(canCopy && this.CanWrite);
+                cell.ExtraQuickActions.gameObject.SetActive(canCopy && this.CanWrite);
             }
 
             if (!evaluated)
