@@ -83,10 +83,6 @@ namespace UnityExplorer.UI.Panels
 
             cellIndices[cell] = index;
             cell.Button.ButtonText.text = ToStringUtility.ToStringWithType(Items[index], typeof(object), false);
-
-            var root = UIManager.GetPanel(UIManager.Panels.Clipboard).TitleBar;
-            root.GetComponentInChildren<Text>().text = $"Clipboard: {Items.Count}";
-            Refresh();
         }
 
         private void OnEntryClicked(int index)
@@ -94,6 +90,7 @@ namespace UnityExplorer.UI.Panels
             if (index >= 0 && index < Items.Count)
                 InspectorManager.Inspect(Items[index]);
         }
+        
         
         private static void OnEntryRightClicked(int index)
         {
@@ -113,7 +110,7 @@ namespace UnityExplorer.UI.Panels
             if (obj == null) return;
 
             int existing = Items.FindIndex(item => ReferenceEquals(item, obj));
-
+            
             if (existing >= 0)
             {
                 OnEntryRightClicked(existing);
@@ -149,11 +146,14 @@ namespace UnityExplorer.UI.Panels
         
         private static void Refresh()
         {
+            if (instance != null && instance.TitleBar != null)
+                instance.TitleBar.GetComponentInChildren<Text>().text = $"Clipboard: {Items.Count}";
+
             if (currentPasteLabel != null)
                 currentPasteLabel.text = Current == null
                     ? "not set"
                     : ToStringUtility.ToStringWithType(Current, typeof(object), false);
-            
+
             scrollPool?.Refresh(true, false);
         }
 

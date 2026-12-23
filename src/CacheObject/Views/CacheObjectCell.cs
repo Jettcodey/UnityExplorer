@@ -38,6 +38,8 @@ namespace UnityExplorer.CacheObject.Views
         public CacheObjectBase Occupant { get; set; }
         public bool SubContentActive => SubContentHolder.activeSelf;
 
+        private static readonly Dictionary<CacheObjectBase, object> restoredValues = new();
+        
         public LayoutElement NameLayout;
         public GameObject RightGroupContent;
         public LayoutElement RightGroupLayout;
@@ -66,6 +68,10 @@ namespace UnityExplorer.CacheObject.Views
 
         protected virtual void ApplyClicked()
         {
+            if (!restoredValues.TryGetValue(Occupant, out object value))
+            {
+                restoredValues.Add(Occupant, Occupant.Value);
+            }
             Occupant.OnCellApplyClicked();
         }
 
@@ -104,13 +110,22 @@ namespace UnityExplorer.CacheObject.Views
 
         protected abstract void ConstructEvaluateHolder(GameObject parent);
 
-        public void OnDropdownSelect(int index)
+        private void OnDropdownSelect(int index)
         {
             switch (index)
             {
                 case 0: return;
                 case 1: Occupant.SetUserValue(null); break;
                 case 2: Occupant.SetUserValue(TypeFactory.CreateInstance(Occupant.FallbackType)); break;
+                case 3:
+                {
+                    if (restoredValues.TryGetValue(Occupant, out object value))
+                    {
+                        Occupant.SetUserValue(value);
+                        restoredValues.Remove(Occupant);
+                    }
+                    break;
+                }
             }
 
             ExtraQuickActions.SetValueWithoutNotify(0);
@@ -222,6 +237,7 @@ namespace UnityExplorer.CacheObject.Views
             ExtraQuickActions.options.Add(new Dropdown.OptionData("*"));
             ExtraQuickActions.options.Add(new Dropdown.OptionData("Clear"));
             ExtraQuickActions.options.Add(new Dropdown.OptionData("Assign as Empty type"));
+            ExtraQuickActions.options.Add(new Dropdown.OptionData("Restore"));
             _actions.transform.SetSiblingIndex(buttonHolder.transform.GetSiblingIndex());
             ExtraQuickActions.captionText.text = "&";
             ExtraQuickActions.SetValueWithoutNotify(0);
